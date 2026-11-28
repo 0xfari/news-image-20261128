@@ -1,53 +1,56 @@
 // news-image-20261128 v2 — delivery program (Node 22, stdlib only).
-// The cover art ships in this folder as entry.png; this program only
-// carries those bytes into the grader's output folder and proves the
-// copy landed whole. It draws nothing, fetches nothing, reads no
-// environment value except MAKEFUN_OUTPUT_DIR (the documented local
-// stand-in for /output). The v2 cover shows the Kunar school blast
-// at its confirmed toll — 10 killed, 110 wounded, mostly children.
+// The cover art for Saturday 28 November 2026 ships in this folder
+// as entry.png. This program copies those bytes into the grader's
+// output folder and proves the copy landed whole by comparing
+// SHA-256 digests before and after. It draws nothing, fetches
+// nothing, and reads no environment value except MAKEFUN_OUTPUT_DIR,
+// the documented local stand-in for /output. The v2 cover shows the
+// Kunar school blast at its confirmed toll: 10 killed, 110 wounded,
+// most of them children.
 //
 // Run it locally: mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import * as crypto from 'node:crypto';
-import * as fs from 'node:fs';
-import * as path from 'node:path';
+import { createHash } from 'node:crypto';
+import { copyFileSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const COVER_NAME = 'entry.png';
-const MAX_BYTES = 1024 * 1024;
-const DEFAULT_OUT_DIR = '/output';
+const COVER = 'entry.png';
+const MAX_BYTES = 1024 * 1024; // 1 MiB gate
+const FALLBACK_OUT_DIR = '/output';
 
-function pickOutDir(): string {
-  const fromEnv = process.env.MAKEFUN_OUTPUT_DIR;
-  if (fromEnv !== undefined && fromEnv !== '') return fromEnv;
-  return DEFAULT_OUT_DIR;
+function resolveOutDir(): string {
+  const env = process.env.MAKEFUN_OUTPUT_DIR;
+  if (env !== undefined && env !== '') return env;
+  return FALLBACK_OUT_DIR;
 }
 
-function coverPath(): string {
-  return path.join(path.dirname(new URL(import.meta.url).pathname), COVER_NAME);
+function digest(file: string): string {
+  return createHash('sha256').update(readFileSync(file)).digest('hex');
 }
 
-function sha256Of(file: string): string {
-  return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-}
-
-function deliver(): void {
-  const src = coverPath();
-  const info = fs.statSync(src);
-  if (info.isDirectory()) throw new Error(`${COVER_NAME} is a folder, not the cover image`);
-  if (info.size === 0) throw new Error(`${COVER_NAME} is empty`);
+function run(): void {
+  const src = join(dirname(fileURLToPath(import.meta.url)), COVER);
+  const info = statSync(src);
+  if (info.isDirectory()) {
+    throw new Error(`expected a file, found a directory: ${COVER}`);
+  }
+  if (info.size === 0) throw new Error(`${COVER} has no bytes in it`);
   if (info.size > MAX_BYTES) {
-    throw new Error(`${COVER_NAME} is ${info.size} bytes, over the 1 MiB gate limit`);
+    throw new Error(
+      `${COVER} is ${info.size} bytes, past the 1 MiB gate of ${MAX_BYTES}`,
+    );
   }
-  const outDir = pickOutDir();
-  fs.mkdirSync(outDir, { recursive: true });
-  const dst = path.join(outDir, COVER_NAME);
-  fs.copyFileSync(src, dst);
-  const before = sha256Of(src);
-  const after = sha256Of(dst);
+  const dir = resolveOutDir();
+  mkdirSync(dir, { recursive: true });
+  const dst = join(dir, COVER);
+  copyFileSync(src, dst);
+  const before = digest(src);
+  const after = digest(dst);
   if (before !== after) {
-    throw new Error(`copy mismatch: ${COVER_NAME} ${before} != ${after}`);
+    throw new Error(`copy mismatch on ${COVER}: ${before} != ${after}`);
   }
-  console.log(`${COVER_NAME}: ${info.size} bytes -> ${dst} (sha256 ${before})`);
+  console.log(`delivered ${COVER} (${info.size} bytes, sha256 ${before}) -> ${dst}`);
 }
 
-deliver();
+run();
