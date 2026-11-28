@@ -1,9 +1,10 @@
-// news-image-20261128 v1 — delivery program (Node 22, stdlib only).
+// news-image-20261128 v2 — delivery program (Node 22, stdlib only).
 // The cover art ships in this folder as entry.png; this program only
 // carries those bytes into the grader's output folder and proves the
 // copy landed whole. It draws nothing, fetches nothing, reads no
 // environment value except MAKEFUN_OUTPUT_DIR (the documented local
-// stand-in for /output).
+// stand-in for /output). The v2 cover shows the Kunar school blast
+// at its confirmed toll — 10 killed, 110 wounded, mostly children.
 //
 // Run it locally: mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
