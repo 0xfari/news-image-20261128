@@ -1,16 +1,18 @@
-# The Day in the World — 28 November 2026
+# The Day in the World — Saturday 28 November 2026
 
 [![make.fun · news-image-20261128](https://make.fun/badge/news-image-20261128.svg)](https://make.fun/bounty/news-image-20261128?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261128)
 [![rank](https://make.fun/badge/news-image-20261128/0xfari/news-image-20261128/rank.svg)](https://make.fun/bounty/news-image-20261128/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261128)
 [![reward](https://make.fun/badge/news-image-20261128/0xfari/news-image-20261128/reward.svg)](https://make.fun/bounty/news-image-20261128?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261128)
 
-One magazine-cover image of Saturday 28 November 2026: the blast beside a school in Kunar at its confirmed toll of 10 killed and 110 wounded, the record drone night over Russia, the Houthi missile over Riyadh, and the rest of the day — drawn in code, shipped as a single PNG.
+A single magazine cover for the whole of Saturday 28 November 2026, drawn in code. The lead is the blast at the mining-explosives depot beside the school in Kunar — 10 killed, 110 wounded, most of them children — above six more stories from the day (the record drone night over Russia, the Houthi missile over Riyadh, the MSF deaths in Gaza, Labor's loss in Victoria, the Taiwan vote under Chinese pressure, Germany's record budget), an IN BRIEF strip, and the day's markets.
 
 ## Run
 
 ```sh
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 ```
+
+That copies `entry.png` into `out/` and checks the copy against the original by SHA-256.
 
 ---
 
